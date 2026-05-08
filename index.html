@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Smart AutoBlend Line — NMU</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/white.css" id="theme">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --m: #800000;
+            --n: #0a192f;
+            --card: rgba(255, 255, 255, .72);
+            --cb: rgba(128, 0, 0, .12);
+            --t: #1a1a2e;
+            --t2: #555;
+            --sh: 0 6px 24px rgba(0, 0, 0, .07);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg) !important;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: linear-gradient(rgba(128, 0, 0, .03) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 0, 0, .03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gd 20s linear infinite;
+        }
+
+        @keyframes gd {
+            to {
+                background-position: 50px 50px
+            }
+        }
+
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particles span {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(128, 0, 0, .03);
+            animation: fl linear infinite;
+        }
+
+        .particles span:nth-child(1) {
+            width: 6px;
+            height: 6px;
+            left: 10%;
+            animation-duration: 22s
+        }
+
+        .particles span:nth-child(2) {
+            width: 4px;
+            height: 4px;
+            left: 25%;
+            animation-duration: 28s;
+            animation-delay: 2s
+        }
+
+        .particles span:nth-child(3) {
+            width: 8px;
+            height: 8px;
+            left: 40%;
+            animation-duration: 18s;
+            animation-delay: 4s
+        }
+
+        .particles span:nth-child(4) {
+            width: 5px;
+            height: 5px;
+            left: 55%;
+            animation-duration: 24s;
+            animation-delay: 1s
+        }
+
+        .particles span:nth-child(5) {
+            width: 3px;
+            height: 3px;
+            left: 70%;
+            animation-duration: 30s;
+            animation-delay: 3s
+        }
+
+        .particles span:nth-child(6) {
+            width: 7px;
+            height: 7px;
+            left: 85%;
+            animation-duration: 20s;
+            animation-delay: 5s
+        }
+
+        @keyframes fl {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0
+            }
+
+            10% {
+                opacity: 1
+            }
+
+            90% {
+                opacity: 1
+            }
+
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0
+            }
+        }
+
+        /* FIXED BRANDING */
+        .fix-logo {
+            position: fixed;
+            top: 25px;
+            z-index: 1000;
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+            border-radius: 50%;
+            pointer-events: none;
+            clip-path: circle(49% at 50% 50%);
+            background-color: transparent;
+        }
+
+        .fix-logo-l {
+            left: 30px
+        }
+
+        .fix-logo-r {
+            right: 30px
+        }
+
+        .fix-footer {
+            position: fixed;
+            bottom: 25px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            text-align: center;
+            pointer-events: none;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 10px;
+            color: rgba(128, 0, 0, .3);
+            letter-spacing: 2px;
+        }
+
+        /* REVEAL OVERRIDES */
+        .reveal {
+            background: transparent !important;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            color: var(--t);
+        }
+
+        .reveal .slide-background {
+            background: var(--bg) !important
+        }
+
+        .reveal .slides {
+            text-align: center;
+        }
+
+        .reveal .progress {
+            color: var(--m);
+            height: 4px
+        }
+
+        .reveal .controls button {
+            color: var(--m)
+        }
+
+        .reveal h1,
+        .reveal h2,
+        .reveal h3,
+        .reveal h4 {
+            font-family: 'Montserrat', sans-serif;
+            text-transform: none;
+            letter-spacing: -.3px;
+            line-height: 1.1;
+            color: var(--n);
+        }
+
+        .reveal h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            color: var(--m)
+        }
+
+        .reveal h2 {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: var(--m);
+            border-bottom: 3px solid var(--m);
+            padding-bottom: 8px;
+            display: inline-block;
+            margin-bottom: 20px
+        }
+
+        .reveal h3 {
+            font-size: 1.0em;
+            font-weight: 700;
+            color: var(--n)
+        }
+
+        .reveal p {
+            color: var(--t);
+            line-height: 1.5;
+            font-size: .85em
+        }
+
+        .reveal ul {
+            list-style: none;
+            padding-left: 0
+        }
+
+        .reveal li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+            font-size: .85em;
+            color: var(--t)
+        }
+
+        .reveal li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 11px;
+            width: 7px;
+            height: 7px;
+            background: var(--m);
+            border-radius: 2px
+        }
+
+        .reveal code {
+            font-family: 'Roboto Mono', monospace;
+            background: rgba(128, 0, 0, .06);
+            color: var(--m);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: .75em
+        }
+
+        .sw {
+            max-width: 1150px;
+            margin: 0 auto;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--cb);
+            border-radius: 12px;
+            padding: 24px 32px;
+            box-shadow: var(--sh);
+            text-align: left;
+            transition: transform .3s, box-shadow .3s
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .1)
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 6px
+        }
+
+        .cm {
+            border-left: 5px solid var(--m)
+        }
+
+        .cn {
+            border-left: 5px solid var(--n)
+        }
+
+        .cw {
+            border-left: 5px solid #c0392b;
+            background: rgba(192, 57, 43, .03)
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: .7em;
+            font-weight: 600;
+            margin: 2px;
+            font-family: 'Roboto Mono', monospace
+        }
+
+        .tm {
+            background: rgba(128, 0, 0, .08);
+            color: var(--m);
+            border: 1px solid rgba(128, 0, 0, .15)
+        }
+
+        .tn {
+            background: rgba(10, 25, 47, .06);
+            color: var(--n);
+            border: 1px solid rgba(10, 25, 47, .12)
+        }
+
+        .tg {
+            background: rgba(39, 174, 96, .08);
+            color: #27ae60;
+            border: 1px solid rgba(39, 174, 96, .15)
+        }
+
+        .sn {
+            font-family: 'Roboto Mono', monospace;
+            font-size: .6em;
+            font-weight: 600;
+            color: var(--m);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            opacity: .6
+        }
+
+        .stat {
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 700;
+            color: var(--m)
+        }
+
+        .stn {
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 700;
+            color: var(--n)
+        }
+
+        .sm {
+            font-size: .72em;
+            color: var(--t2)
+        }
+
+        /* SLIDE 1 */
+        .ub {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(128, 0, 0, .15)
+        }
+
+        .ub img {
+            width: 95px;
+            height: 95px;
+            object-fit: contain;
+            clip-path: circle(49% at 50% 50%);
+            background-color: transparent
+        }
+
+        .ub h4 {
+            margin: 0;
+            font-size: 1.1em;
+            font-weight: 900;
+            color: var(--m);
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        .ub p {
+            margin: 5px 0 0;
+            font-size: .75em;
+            color: var(--t2);
+            font-weight: 500;
+            letter-spacing: 1px
+        }
+
+        .ts {
+            margin-bottom: 10px;
+            text-align: left
+        }
+
+        .ts h4 {
+            font-size: .65em;
+            font-weight: 700;
+            color: var(--m);
+            margin: 0 0 4px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid rgba(128, 0, 0, .1);
+            padding-bottom: 3px
+        }
+
+        .ts p {
+            margin: 2px 0;
+            font-size: .62em;
+            color: var(--t2);
+            padding-left: 8px
+        }
+
+        .ts .ld {
+            color: var(--m);
+            font-weight: 700
+        }
+
+        .tgr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px 14px
+        }
+
+        /* SLIDE 4 - CSS ARROWS */
+        .hw {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 0;
+            margin-top: 10px;
+            width: 100%
+        }
+
+        .hc {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            max-width: 280px;
+            z-index: 2
+        }
+
+        .hb {
+            background: #fff;
+            border: 1px solid rgba(10, 25, 47, .1);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: .72em;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+            text-align: left
+        }
+
+        .hb h4 {
+            margin: 0 0 3px;
+            font-size: .85em;
+            font-weight: 700;
+            color: var(--n)
+        }
+
+        .hb p {
+            margin: 0;
+            color: var(--t2);
+            font-size: .9em;
+            line-height: 1.35
+        }
+
+        .hb.hs h4 {
+            color: var(--m)
+        }
+
+        .hb.hw2 {
+            border-color: rgba(192, 57, 43, .2);
+            background: rgba(192, 57, 43, .02)
+        }
+
+        .hb.hw2 h4 {
+            color: #c0392b
+        }
+
+        .hcore {
+            flex: 0 0 180px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .hci {
+            background: var(--n);
+            color: #fff;
+            border-radius: 14px;
+            padding: 18px 14px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(10, 25, 47, .25);
+            width: 100%
+        }
+
+        .hci h3 {
+            color: #fff;
+            margin: 0;
+            font-size: 1em
+        }
+
+        .hci p {
+            color: rgba(255, 255, 255, .65);
+            font-size: .65em;
+            margin: 4px 0 0
+        }
+
+        .arr-col {
+            flex: 0 0 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            z-index: 1
+        }
+
+        .arr {
+            font-size: 2em;
+            color: var(--m);
+            animation: pls 1.5s ease-in-out infinite;
+            line-height: 1
+        }
+
+        @keyframes pls {
+
+            0%,
+            100% {
+                opacity: .4;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.15)
+            }
+        }
+
+        /* SLIDE 6 */
+        .fg {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            align-items: stretch;
+            width: 100%
+        }
+
+        .fc {
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1
+        }
+
+        .fc h3 {
+            font-size: .85em;
+            margin: 0 0 6px;
+            text-align: center
+        }
+
+        .fl,
+        .fr {
+            background: var(--card);
+            border: 1px solid var(--cb);
+            box-shadow: var(--sh)
+        }
+
+        .fm {
+            background: var(--card);
+            border: 2px solid var(--m);
+            box-shadow: 0 6px 24px rgba(128, 0, 0, .08)
+        }
+
+        .qr {
+            width: 100px;
+            background: #fff;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #e8e8e8;
+            margin: 3px 0
+        }
+
+        .sb {
+            width: 100%;
+            height: 6px;
+            background: #e8e8e8;
+            border-radius: 3px;
+            margin: 4px 0;
+            overflow: hidden
+        }
+
+        .sb .sf {
+            height: 100%;
+            border-radius: 3px;
+            animation: fb 2s ease-out forwards
+        }
+
+        .sfg {
+            background: linear-gradient(90deg, #27ae60, #2ecc71)
+        }
+
+        @keyframes fb {
+            from {
+                width: 0
+            }
+
+            to {
+                width: 100%
+            }
+        }
+
+        /* THANK YOU */
+        .ty {
+            text-align: center;
+            padding-top: 20px
+        }
+
+        .ty h1 {
+            font-size: 2.4em;
+            margin-bottom: 8px
+        }
+
+        .ty blockquote {
+            font-style: italic;
+            font-size: .85em;
+            color: var(--t2);
+            border-left: 4px solid var(--m);
+            padding: 14px 24px;
+            margin: 24px auto;
+            max-width: 700px;
+            text-align: left;
+            background: rgba(128, 0, 0, .02);
+            border-radius: 0 8px 8px 0
+        }
+
+        .ty .qab {
+            display: inline-block;
+            padding: 12px 36px;
+            border: 2px solid var(--m);
+            border-radius: 28px;
+            font-weight: 700;
+            color: var(--m);
+            font-size: .9em;
+            margin-top: 16px;
+            letter-spacing: 1px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <img src="assets/Picture1.png" alt="Faculty" class="fix-logo fix-logo-l">
+    <img src="assets/Picture2.png" alt="NMU" class="fix-logo fix-logo-r">
+    <div class="fix-footer">Smart AutoBlend Line &nbsp;|&nbsp; Mechatronics Engineering 2026</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- ══════ SLIDE 1 ══════ -->
+            <section>
+                <div class="sw">
+                    <div class="ub">
+                        <img src="assets/Picture1.png" alt="Faculty">
+                        <div>
+                            <h4>New Mansoura University</h4>
+                            <p>Faculty of Engineering &bull; Mechatronics Department</p>
+                        </div>
+                        <img src="assets/Picture2.png" alt="NMU">
+                    </div>
+                    <h1 style="margin-bottom:4px">Smart AutoBlend Line</h1>
+                    <p style="font-size:1em;color:var(--t2);font-weight:500;margin-top:0">An Industrial-Grade
+                        Mechatronics SCADA &amp; Production System</p>
+                    <div class="card" style="max-width:880px;margin:12px auto 0;padding:16px 24px;">
+                        <div class="ts fragment">
+                            <h4>Under the Leadership of</h4>
+                            <p>Prof. <strong style="color:var(--n)">Moawad El-Kholy</strong> — President, New Mansoura
+                                University</p>
+                            <p>Prof. <strong style="color:var(--n)">Wael Seddik</strong> — Dean, Faculty of Engineering
+                            </p>
+                        </div>
+                        <div class="ts fragment">
+                            <h4>Supervision &amp; Mentorship</h4>
+                            <p>Assoc. Prof. <strong style="color:var(--n)">Sara EL-Bahloul</strong> — Program Director
+                            </p>
+                            <p>Dr. <strong style="color:var(--n)">Marwa Ali</strong> — Course Instructor</p>
+                            <p>Eng. <strong style="color:var(--n)">Ezz Eldin</strong> &nbsp;|&nbsp; Eng. <strong
+                                    style="color:var(--n)">Mahmoud Yousef</strong> — Mentors</p>
+                        </div>
+                        <div class="ts fragment">
+                            <h4>Engineering Team</h4>
+                            <div class="tgr">
+                                <p class="ld">&#9654; Muhammad Ashraf K. Alfkharany (Lead)</p>
+                                <p>&#9654; Ashraf Ayman M. Mahgoub</p>
+                                <p>&#9654; Abdullah Mahmoud E. Elhalawany</p>
+                                <p>&#9654; Mohamed Walid M. Salama</p>
+                                <p>&#9654; Mohamed Akram Ragb</p>
+                                <p>&#9654; Mohamed Elesawy H. Ahmed</p>
+                                <p>&#9654; Mostafa Abdelall M. Mohamed</p>
+                                <p>&#9654; Ali Salah El Din A. Abdullah</p>
+                                <p>&#9654; Mohammed ELhosiney E. Ramadan</p>
+                                <p>&#9654; Ahmed Mohamed Fawzi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════ SLIDE 2 ══════ -->
+            <section>
+                <div class="sw">
+                    <p class="sn">01 — Architectural Blueprint</p>
+                    <h2>Autonomous Production Integrity</h2>
+                    <div style="display:flex;gap:18px;margin-top:12px;text-align:left">
+                        <div class="card cm fragment" style="flex:1">
+                            <h3>Mission Objective</h3>
+                            <p style="font-size:.95em">Coordinate dual stepper motors, three liquid pumps, an ultrasonic
+                                level sensor, and an IR cup detector in a fully autonomous production cycle — with
+                                <strong>zero mechanical deadlock</strong> and complete thermal protection.
+                            </p>
+                        </div>
+                        <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+                            <div class="card cn fragment">
+                                <h3>Air-Gapped Network Protocol</h3>
+                                <p style="font-size:.92em">100% isolated Access Point — zero internet dependency, zero
+                                    breach surface.</p>
+                                <div style="margin-top:4px"><span class="tag tm">SSID: Mastermind_Line</span><span
+                                        class="tag tn">mDNS: mastermind.local</span></div>
+                            </div>
+                            <div class="card cn fragment">
+                                <h3>Technology Stack</h3>
+                                <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px">
+                                    <span class="tag tn">C++ (Arduino IDE)</span><span class="tag tm">FreeRTOS
+                                        Dual-Core</span><span class="tag tn">WebSocketsServer</span><span
+                                        class="tag tm">AccelStepper</span>
+                                </div>
+                            </div>
+                            <div class="card fragment"
+                                style="border-left:5px solid var(--n);background:rgba(10,25,47,.03)">
+                                <h3>Hardware Platform</h3>
+                                <p style="font-weight:700;color:var(--n);margin:0;font-size:1.05em">ESP32
+                                    Microcontroller</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════ SLIDE 3 ══════ -->
+            <section>
+                <div class="sw">
+                    <p class="sn">02 — Mechanical Kinematics</p>
+                    <h2>Physics of the Machine</h2>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;text-align:left">
+                        <div class="card cm fragment">
+                            <h3>Mixing Tank</h3>
+                            <p>Diameter: <span class="stat">20 cm</span><br>Volume: <span class="stat">~3.14
+                                    Liters</span> per batch</p>
+                        </div>
+                        <div class="card cn fragment">
+                            <h3>Mixer Kinematics</h3>
+                            <p>MaxSpeed: <span class="stn">4,000 steps/s</span><br>Acceleration: <span class="stn">3,000
+                                    steps/s²</span><br>Cycle: <span class="stn">30 seconds</span></p>
+                        </div>
+                        <div class="card cn fragment">
+                            <h3>Conveyor Drive</h3>
+                            <p>Direction reversed via <code>setPinsInverted()</code><br>MaxSpeed: <span
+                                    class="stn">1,000 steps/s</span> &nbsp;|&nbsp; Accel: <span class="stn">4,000
+                                    steps/s²</span></p>
+                        </div>
+                        <div class="card cw fragment">
+                            <h3>⚠ Dynamic Thermal Shield</h3>
+                            <p><code>STEPPER_ENABLE_PIN</code> is hardware-toggled to prevent thermal overload during
+                                idle phases.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════ SLIDE 4 ══════ -->
+            <section>
+                <div class="sw">
+                    <p class="sn">03 — Signal Integrity</p>
+                    <h2>Hardware Topology &amp; Protection</h2>
+                    <div class="hw">
+                        <!-- INPUT COL -->
+                        <div class="hc">
+                            <div class="hb hs fragment">
+                                <h4>📡 Ultrasonic HC-SR04</h4>
+                                <p>Level measurement via time-of-flight echo pulse.</p>
+                            </div>
+                            <div class="hb hs fragment">
+                                <h4>🔴 IR Cup Sensor</h4>
+                                <p>5-reading debounce for glitch rejection.</p>
+                            </div>
+                            <div class="hb hw2 fragment">
+                                <h4>⚠ Voltage Divider</h4>
+                                <p>1KΩ + 2KΩ network shifts 5V echo to safe 3.3V ESP32 logic.</p>
+                            </div>
+                        </div>
+                        <!-- ARROW LEFT -->
+                        <div class="arr-col">
+                            <div class="arr fragment">&#10142;</div>
+                            <div class="arr fragment">&#10142;</div>
+                            <div class="arr fragment">&#10142;</div>
+                        </div>
+                        <!-- ESP32 CORE -->
+                        <div class="hcore fragment">
+                            <div class="hci">
+                                <h3 style="font-size:1.1em">ESP32</h3>
+                                <p style="font-size:.75em;margin:3px 0">Dual-Core FreeRTOS</p>
+                                <span class="tag"
+                                    style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:.6em">Core
+                                    0: Network</span><br>
+                                <span class="tag"
+                                    style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:.6em;margin-top:3px">Core
+                                    1: Hardware</span>
+                            </div>
+                        </div>
+                        <!-- ARROW RIGHT -->
+                        <div class="arr-col">
+                            <div class="arr fragment">&#10142;</div>
+                            <div class="arr fragment">&#10142;</div>
+                            <div class="arr fragment">&#10142;</div>
+                        </div>
+                        <!-- OUTPUT COL -->
+                        <div class="hc">
+                            <div class="hb fragment">
+                                <h4>⚙ Relay Pumps ×3</h4>
+                                <p>Individual relay-driven liquid dispensing.</p>
+                            </div>
+                            <div class="hb fragment">
+                                <h4>⚙ Stepper Motors</h4>
+                                <p>Mixer: 4,000 steps/s · Conveyor: 1,000 steps/s.</p>
+                            </div>
+                            <div class="hb hw2 fragment">
+                                <h4>⚠ 10KΩ Pull-Ups</h4>
+                                <p>Pull-up to 3.3V prevents relay floating during 200ms ESP32 boot phase.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="fragment sm" style="margin-top:8px">Ultrasonic ping interval: <span
+                            class="stat">600ms</span> &nbsp;|&nbsp; Blind conveyor clearing: <span
+                            class="stat">1.5s</span></p>
+                </div>
+            </section>
+
+            <!-- ══════ SLIDE 5 ══════ -->
+            <section>
+                <div class="sw">
+                    <p class="sn">04 — SCADA Intelligence</p>
+                    <h2>Control Logic &amp; Data Persistence</h2>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;text-align:left">
+                        <div class="card cm fragment">
+                            <h3>Real-Time SCADA Dashboard</h3>
+                            <p>WebSocket-driven dark glassmorphic UI embedded in firmware via <code>PROGMEM</code> —
+                                zero external server dependencies.</p>
+                        </div>
+                        <div class="card cn fragment">
+                            <h3>Time-Freeze Architecture</h3>
+                            <p>Atomic flag synchronization across both cores enables clean Pause/Resume for safe
+                                mid-cycle intervention.</p>
+                        </div>
+                        <div class="card cw fragment">
+                            <h3>⚠ Hardware Watchdog</h3>
+                            <p>Via <code>esp_task_wdt.h</code> — firmware hangs trigger automatic recovery within
+                                seconds. The uncrashable loop.</p>
+                        </div>
+                        <div class="card cn fragment">
+                            <h3>Non-Volatile Storage</h3>
+                            <p>Production cup count persists via <code>Preferences.h</code> flash memory — survives
+                                reboots and power cycles.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════ SLIDE 6 ══════ -->
+            <section>
+                <div class="sw">
+                    <p class="sn">05 — Final Validation</p>
+                    <h2>Validation &amp; Live Command</h2>
+                    <div class="fg">
+                        <div class="fc fl fragment">
+                            <h3 style="color:var(--n)">System Validation</h3>
+                            <div style="text-align:left;font-size:.68em;width:100%">
+                                <p style="margin:3px 0">Status: <span class="tag tg" style="font-size:.9em">Gold Master
+                                        Release</span></p>
+                                <p style="font-weight:700;color:var(--m);margin:8px 0 3px;font-size:.95em">Bugs
+                                    Eliminated:</p>
+                                <ul style="font-size:.92em">
+                                    <li>Stepper motor task starvation</li>
+                                    <li>Timeout race conditions</li>
+                                    <li>Heap memory fragmentation</li>
+                                    <li>Thermal overload on idle</li>
+                                </ul>
+                                <div style="margin-top:6px">
+                                    <p style="margin:2px 0;font-size:.85em;color:var(--t2)">System Integrity</p>
+                                    <div class="sb">
+                                        <div class="sf sfg"></div>
+                                    </div>
+                                    <p style="margin:2px 0;font-size:.85em;color:var(--t2)">Memory Stability</p>
+                                    <div class="sb">
+                                        <div class="sf sfg"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fc fm fragment">
+                            <h3 style="color:var(--m)">Live SCADA Access</h3>
+                            <div style="display:flex;gap:14px;justify-content:center;align-items:flex-start;width:100%">
+                                <div style="text-align:center;font-size:.65em">
+                                    <p style="font-weight:700;color:var(--n);margin:0">Step 1: Wi-Fi</p>
+                                    <p class="sm" style="margin:1px 0">Mastermind_Line</p>
+                                    <img src="assets/qr_wifi.png" class="qr" alt="WiFi QR">
+                                </div>
+                                <div style="text-align:center;font-size:.65em">
+                                    <p style="font-weight:700;color:var(--n);margin:0">Step 2: Dashboard</p>
+                                    <p class="sm" style="margin:1px 0">192.168.4.1</p>
+                                    <img src="assets/qr_ip.png" class="qr" alt="IP QR">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fc fr fragment">
+                            <h3 style="color:var(--n)">Source Code</h3>
+                            <p style="font-size:.65em;text-align:center;color:var(--t2)">Scan to review C++ firmware
+                                &amp; FreeRTOS implementation on GitHub.</p>
+                            <img src="assets/qr_github_code.png" class="qr" alt="GitHub QR">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════ SLIDE 7 ══════ -->
+            <section>
+                <div class="sw">
+                    <div class="ty">
+                        <h1>Thank You</h1>
+                        <p style="font-size:1em;color:var(--t2);margin-top:0">for your time and consideration.</p>
+                        <blockquote class="fragment">&ldquo;Engineering is not just about building things; it&rsquo;s
+                            about solving problems with logic and precision.&rdquo;</blockquote>
+                        <div class="fragment">
+                            <div class="qab">Open for Technical Discussion</div>
+                        </div>
+                        <p class="fragment" style="margin-top:24px;font-size:.7em;color:var(--t2)">Smart AutoBlend Line
+                            &bull; New Mansoura University &bull; Faculty of Engineering</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+    <script src="dist/reveal.js"></script>
+    <script>Reveal.initialize({ hash: true, controls: true, progress: true, center: true, transition: 'convex', backgroundTransition: 'fade', width: 1280, height: 800 });</script>
+</body>
+
+</html>
